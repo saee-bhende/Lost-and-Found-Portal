@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-speedometer2"></i> User Dashboard</h2>
+        <div>
+            <a href="{{ url_for('main.report_item', item_type='lost') }}" class="btn btn-outline-danger btn-sm me-2">+ Report Lost</a>
+            <a href="{{ url_for('main.report_item', item_type='found') }}" class="btn btn-success btn-sm">+ Report Found</a>
+        </div>
+    </div>
+
+    <!-- Dashboard Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm dashboard-stat-card p-3 border-danger">
+                <div class="text-muted small">My Lost Items</div>
+                <div class="fs-3 fw-bold text-danger">{{ stats.lost_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm dashboard-stat-card p-3 border-success">
+                <div class="text-muted small">My Found Items</div>
+                <div class="fs-3 fw-bold text-success">{{ stats.found_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm dashboard-stat-card p-3 border-warning">
+                <div class="text-muted small">Pending Claim Requests</div>
+                <div class="fs-3 fw-bold text-warning">{{ stats.pending_claims }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm dashboard-stat-card p-3 border-info">
+                <div class="text-muted small">Resolved / Returned</div>
+                <div class="fs-3 fw-bold text-info">{{ stats.resolved_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- User Items List -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold py-3"><i class="bi bi-list-stars me-1"></i> My Reported Items</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if user_items %}
+                                    {% for item in user_items %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="{{ url_for('static', filename='uploads/' + item.image_file) }}" class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                                    <div>
+                                                        <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="fw-semibold text-decoration-none text-dark">{{ item.title }}</a>
+                                                        <div class="small text-muted">{{ item.location }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge {{ 'badge-lost' if item.type == 'Lost' else 'badge-found' }}">{{ item.type }}</span></td>
+                                            <td>{{ item.category }}</td>
+                                            <td>
+                                                <span class="badge {{ 'badge-status-returned' if item.status == 'Returned' else ('badge-status-pending' if item.status == 'Claim Pending' else 'badge-status-open') }}">
+                                                    {{ item.status }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('main.edit_item', item_id=item.id) }}" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i></a>
+                                                <form method="POST" action="{{ url_for('main.delete_item', item_id=item.id) }}" class="d-inline" onsubmit="return confirm('Delete this post permanently?');">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">You haven't reported any items yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold py-3"><i class="bi bi-bell me-1"></i> Recent Notifications</div>
+                <div class="list-group list-group-flush">
+                    {% if notifications %}
+                        {% for notif in notifications %}
+                            <div class="list-group-item">
+                                <p class="mb-1 small">{{ notif.message }}</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">{{ notif.created_at.strftime('%b %d, %H:%M') }}</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="list-group-item text-center text-muted py-4">No notifications yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

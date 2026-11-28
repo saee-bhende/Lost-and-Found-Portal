@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header {{ 'bg-danger' if item_type == 'Lost' else 'bg-success' }} text-white fw-bold py-3">
+                    <i class="bi bi-pencil-square me-1"></i> {{ title }}
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label fw-semibold") }}
+                            {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                            {% for error in form.title.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.category.label(class="form-label fw-semibold") }}
+                                {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else "")) }}
+                                {% for error in form.category.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.event_date.label(class="form-label fw-semibold") }}
+                                {{ form.event_date(class="form-control" + (" is-invalid" if form.event_date.errors else ""), type="date") }}
+                                {% for error in form.event_date.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.location.label(class="form-label fw-semibold") }}
+                                {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else ""), placeholder="e.g. Central Library, 2nd Floor") }}
+                                {% for error in form.location.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.contact_number.label(class="form-label fw-semibold") }}
+                                {{ form.contact_number(class="form-control" + (" is-invalid" if form.contact_number.errors else "")) }}
+                                {% for error in form.contact_number.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label fw-semibold") }}
+                            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="4") }}
+                            {% for error in form.description.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.image.label(class="form-label fw-semibold") }}
+                            {{ form.image(class="form-control" + (" is-invalid" if form.image.errors else ""), id="image") }}
+                            {% for error in form.image.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            <img id="image-preview" src="#" alt="Preview" class="mt-2 img-thumbnail d-none" style="max-height: 150px;">
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn " + ("btn-danger" if item_type == "Lost" else "btn-success") + " btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

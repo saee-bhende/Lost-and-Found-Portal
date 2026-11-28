@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-section text-center mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Lost Something? Found Something?</h1>
+        <p class="lead mb-4">The centralized platform to report, locate, and claim lost items across campus and community.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('main.report_item', item_type='lost') }}" class="btn btn-danger btn-lg"><i class="bi bi-search"></i> I Lost Something</a>
+            <a href="{{ url_for('main.report_item', item_type='found') }}" class="btn btn-success btn-lg"><i class="bi bi-hand-thumbs-up"></i> I Found Something</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-5 text-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 border-0 bg-white">
+                <h3 class="text-danger fw-bold display-6">{{ stats.total_lost }}</h3>
+                <span class="text-muted fw-semibold">Reported Lost</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 border-0 bg-white">
+                <h3 class="text-success fw-bold display-6">{{ stats.total_found }}</h3>
+                <span class="text-muted fw-semibold">Reported Found</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 border-0 bg-white">
+                <h3 class="text-primary fw-bold display-6">{{ stats.resolved }}</h3>
+                <span class="text-muted fw-semibold">Items Returned</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Lost Items -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-danger"><i class="bi bi-question-circle"></i> Recently Lost</h3>
+        <a href="{{ url_for('main.items_list', item_type='lost') }}" class="btn btn-sm btn-outline-danger">View All</a>
+    </div>
+    <div class="row g-4 mb-5">
+        {% if recent_lost %}
+            {% for item in recent_lost %}
+                <div class="col-md-3">
+                    <div class="card item-card h-100 shadow-sm">
+                        <img src="{{ url_for('static', filename='uploads/' + item.image_file) }}" class="item-card-img" alt="{{ item.title }}">
+                        <div class="card-body">
+                            <span class="badge badge-lost mb-2">{{ item.type }}</span>
+                            <span class="badge bg-secondary mb-2">{{ item.category }}</span>
+                            <h5 class="card-title fw-bold text-truncate">{{ item.title }}</h5>
+                            <p class="card-text text-muted small"><i class="bi bi-geo-alt"></i> {{ item.location }}</p>
+                            <p class="card-text text-muted small"><i class="bi bi-calendar-event"></i> {{ item.event_date.strftime('%b %d, %Y') }}</p>
+                            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No lost items reported recently.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Found Items -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-success"><i class="bi bi-check-circle"></i> Recently Found</h3>
+        <a href="{{ url_for('main.items_list', item_type='found') }}" class="btn btn-sm btn-outline-success">View All</a>
+    </div>
+    <div class="row g-4">
+        {% if recent_found %}
+            {% for item in recent_found %}
+                <div class="col-md-3">
+                    <div class="card item-card h-100 shadow-sm">
+                        <img src="{{ url_for('static', filename='uploads/' + item.image_file) }}" class="item-card-img" alt="{{ item.title }}">
+                        <div class="card-body">
+                            <span class="badge badge-found mb-2">{{ item.type }}</span>
+                            <span class="badge bg-secondary mb-2">{{ item.category }}</span>
+                            <h5 class="card-title fw-bold text-truncate">{{ item.title }}</h5>
+                            <p class="card-text text-muted small"><i class="bi bi-geo-alt"></i> {{ item.location }}</p>
+                            <p class="card-text text-muted small"><i class="bi bi-calendar-event"></i> {{ item.event_date.strftime('%b %d, %Y') }}</p>
+                            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No found items reported recently.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
